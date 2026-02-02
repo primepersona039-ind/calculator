@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Position Sizing Calculator</title>
+<style>
+body { font-family: Arial; background:#0f172a; color:white; padding:20px; }
+.container { max-width:800px; margin:auto; background:#1e293b; padding:20px; border-radius:10px; }
+input { width:100%; padding:8px; margin:6px 0; border-radius:6px; border:none; }
+button { padding:10px; margin-top:10px; border:none; border-radius:6px; cursor:pointer; }
+.reset { background:#ef4444; color:white; width:100%; }
+.result { background:#334155; padding:10px; margin-top:10px; border-radius:6px; }
+h2 { text-align:center; }
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Position Sizing Calculator</h2>
+
+<label>Buy Price</label>
+<input type="number" id="F3" oninput="calc()">
+
+<label>Stop Loss</label>
+<input type="number" id="F4" oninput="calc()">
+
+<label>Lot Multiplier</label>
+<input type="number" id="J3" oninput="calc()">
+
+<label>Account Size</label>
+<input type="number" id="M1" value="50000" oninput="calc()">
+
+<label>Risk % (0.01 = 1%)</label>
+<input type="number" step="0.01" id="M2" value="0.01" oninput="calc()">
+
+<button class="reset" onclick="resetAll()">Reset All</button>
+
+<div class="result" id="output"></div>
+</div>
+
+<script>
+function val(id){ return parseFloat(document.getElementById(id).value) || 0; }
+
+function calc(){
+let F3=val("F3"), F4=val("F4"), J3=val("J3");
+let M1=val("M1"), M2=val("M2");
+
+let riskAmt = M1 * M2;
+let diff = F3 - F4;
+let posSize = diff ? riskAmt / diff : 0;
+let finalQty = posSize * J3;
+
+let T1 = (diff * 1.5) + F3;
+let T2 = (diff * 1.5) - F4;
+
+let totalRisk = finalQty * diff;
+let profitT1 = (T1 - F3) * finalQty;
+
+document.getElementById("output").innerHTML = `
+<b>Risk Amount:</b> ${riskAmt.toFixed(2)}<br>
+<b>Price Difference:</b> ${diff.toFixed(2)}<br>
+<b>Position Size:</b> ${posSize.toFixed(2)}<br>
+<b>Final Quantity:</b> ${finalQty.toFixed(2)}<br>
+<hr>
+<b>Target 1:</b> ${T1.toFixed(2)}<br>
+<b>Target 2:</b> ${T2.toFixed(2)}<br>
+<hr>
+<b>Total Risk:</b> ${totalRisk.toFixed(2)}<br>
+<b>Profit at Target 1:</b> ${profitT1.toFixed(2)}
+`;
+}
+
+function resetAll(){
+document.querySelectorAll("input").forEach(i => i.value = "");
+document.getElementById("output").innerHTML = "";
+}
+</script>
+</body>
+</html>
